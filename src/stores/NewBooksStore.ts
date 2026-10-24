@@ -2,7 +2,6 @@
 import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 import { useStorageHelper } from '../composables/useStorageHelper';
-import { isAlreadyAdded } from '../utils/isAlreadyAdded';
 import type { BookData, BookWithId } from '../types/common';
 
 export const useNewBooksStore = defineStore('new', () => {
@@ -22,15 +21,15 @@ export const useNewBooksStore = defineStore('new', () => {
 
   // 書籍を追加
   function addNewBooks(newBooks: BookData[]) {
-    let isAdded = false;
+    let isUpdated = false;
     for (const newBook of newBooks) {
-      if (!isAlreadyAdded(newBook, books.value)) {
-        // 同じisbnがある場合は、一度書籍を削除
-        if (newBook.isbn) {
-          books.value = books.value.filter(book => book.isbn !== newBook.isbn);
-        }
+      // ISBNの重複を調べて該当する書籍のindexを取得
+      const existingIndex = newBook.isbn
+        ? books.value.findIndex(book => book.isbn === newBook.isbn)
+        : -1;
 
-        // 新しい書籍を追加
+      // ISBNが重複しなければ新しい書籍を追加
+      if (existingIndex === -1) {
         books.value.push({
           id: nextId.value,
           title: newBook.title,
@@ -44,18 +43,34 @@ export const useNewBooksStore = defineStore('new', () => {
           size: newBook.size,
         });
 
-        isAdded = true;
+        isUpdated = true;
+        continue;
+      }
+
+      // ISBNが重複している場合、画像や発売日に差異があれば更新
+      const existingBook = books.value[existingIndex];
+
+      if ( existingBook.salesDate !== newBook.salesDate || existingBook.imageUrl !== newBook.imageUrl ) {
+        books.value[existingIndex] = {
+          ...existingBook,
+          ...newBook,
+          id: existingBook.id,
+          state: existingBook.state,
+        };
+
+        isUpdated = true;
       }
     }
 
-    // 追加後にローカルストレージに保存
-    if (isAdded) {
+    // 追加・更新があれば
+    if (isUpdated) {
+      // 最新情報を保存
       saveToStorage();
       hasNewBookUpdate.value = true;
-    }
 
-    // 新刊情報をローカルストレージから読み込む
-    loadFromStorage();
+      // 保存した最新情報を読み込む
+      loadFromStorage();
+    }
   }
 
   return { books, loadFromStorage, saveToStorage, addNewBooks, hasNewBookUpdate };

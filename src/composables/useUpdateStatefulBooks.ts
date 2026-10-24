@@ -2,18 +2,21 @@
 import { useBookShelfStore } from '../stores/BookShelfStore';
 import { useNewBooksStore } from '../stores/NewBooksStore';
 import { useStatefullBooksStore } from '../stores/StatefulBooksStore';
+import { useWishlistStore } from '../stores/WishlistStore';
 import { formatDate } from '../utils/formatDate';
 import { parseLocalDate } from '../utils/parseLocalDate';
 import { getDaysAgo } from '../utils/getDaysAgo';
+import { isAlreadyAdded } from '../utils/isAlreadyAdded';
 import { sortByReleaseDate } from '../utils/sortByReleaseDate';
 import type { BookWithId } from '../types/common';
 
 /* 状態付き書籍情報の更新
 -------------------------------------------- */
-export function useUpdateStatefulBooks(updateStateful: boolean) {
+export function useUpdateStatefulBooks(isOnceADayTask: boolean) {
   const useNewBooks = useNewBooksStore();
   const useStatefull = useStatefullBooksStore();
   const useBookShelf = useBookShelfStore();
+  const useWishlist = useWishlistStore();
 
   const newBooks = useNewBooks.books;
   const statefulBooks = useStatefull.books;
@@ -26,8 +29,7 @@ export function useUpdateStatefulBooks(updateStateful: boolean) {
       : { ...book, state: null };
   });
 
-  // 更新が必要な場合
-  if (updateStateful) {
+  if (isOnceADayTask) {
     let bookShelfUpdate = false;
     const today = parseLocalDate(formatDate(new Date()));
     const filtered: BookWithId[] = [];
@@ -69,8 +71,19 @@ export function useUpdateStatefulBooks(updateStateful: boolean) {
     useStatefull.books = sortedDates;
     useStatefull.saveToStorage();
   } else {
+    // 本棚、保留リストにある書籍は状態を反映
+    const addStateIfValid: BookWithId[] = merged.map(book => {
+      if (isAlreadyAdded(book, useBookShelf.books)) {
+        return { ...book, state: 'bought' };
+      } else if (isAlreadyAdded(book, useWishlist.books)) {
+        return { ...book, state: 'pending' };
+      } else {
+        return book;
+      }
+    });
+
     // 発売日順にソート
-    const sortedDates = merged.sort((a, b) => {
+    const sortedDates = addStateIfValid.sort((a, b) => {
       return new Date(b.date).getTime() - new Date(a.date).getTime();
     });
 

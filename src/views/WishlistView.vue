@@ -1,6 +1,7 @@
 <!-- src/views/WishlistView.vue -->
 <script setup lang="ts">
 import { onMounted } from 'vue';
+import { useNewBooksStore } from '../stores/NewBooksStore';
 import { useStatefullBooksStore } from '../stores/StatefulBooksStore';
 import { useBookShelfStore } from '../stores/BookShelfStore';
 import { useWishlistStore } from '../stores/WishlistStore';
@@ -16,6 +17,7 @@ import type { State, BookWithId } from '../types/common';
 
 /* constant
 ---------------------------------- */
+const useNewBooks = useNewBooksStore();
 const useStatefull = useStatefullBooksStore();
 const useBookShelf = useBookShelfStore();
 const useWishlist = useWishlistStore();
@@ -24,6 +26,7 @@ const useWishlist = useWishlistStore();
 ---------------------------------- */
 // ストレージの書籍リストを読み込む
 onMounted(() => {
+  useNewBooks.loadFromStorage();
   useStatefull.loadFromStorage();
   useBookShelf.loadFromStorage();
   useWishlist.loadFromStorage();
@@ -36,14 +39,14 @@ function changeStateBought(book: BookWithId) {
   if (!isAlreadyAdded(book, useBookShelf.books)) {
     useBookShelf.books.push({ ...book });
     useBookShelf.saveToStorage();
-  }
 
-  updateBookState(book.id, 'bought');
+    updateBookState(book.id, 'bought');
+  }
 }
 
-// 書籍の状態を更新
+// 状態付き書籍情報を更新
 function updateBookState(id: number, changeState: State = null) {
-  useStatefull.books = useStatefull.books.filter(function (book) {
+  useStatefull.books = useStatefull.books.filter((book) => {
     if (book.id === id) {
       book.state = changeState;
       return { ...book };
@@ -54,13 +57,14 @@ function updateBookState(id: number, changeState: State = null) {
   useStatefull.saveToStorage();
 
   deleteBook(id);
-  closeDetail();
 }
 
 // 保留から書籍削除
 function deleteBook(id: number) {
   useWishlist.books = useWishlist.books.filter(book => book.id !== id);
   useWishlist.saveToStorage();
+
+  closeDetail();
 }
 
 // 削除確認
@@ -94,10 +98,10 @@ const {
   <!-- モーダル -->
   <DetaileModal :is-show="isShow" :book="detailTargetBook" @modal-closed="closeDetail">
 
-    <StateButton v-if="isAfterToday(detailTargetBook!.date)" @clicked="updateBookState(detailTargetBook!.id, 'ordered')">予約済</StateButton>
+    <StateButton v-if="isAfterToday(detailTargetBook!.date) && isAlreadyAdded(detailTargetBook!, useNewBooks.books)" @clicked="updateBookState(detailTargetBook!.id, 'ordered')">予約済</StateButton>
 
-    <StateButton v-if="!isAfterToday(detailTargetBook!.date)" @clicked="changeStateBought(detailTargetBook!)">購入済</StateButton>
-
+    <StateButton v-if="!isAfterToday(detailTargetBook!.date) && isAlreadyAdded(detailTargetBook!, useNewBooks.books)" @clicked="changeStateBought(detailTargetBook!)">購入済</StateButton>
+    <p v-if="!isAlreadyAdded(detailTargetBook!, useNewBooks.books)" class="text-red-500">キーワード未登録の書籍です</p>
     <DeleteButton @click="deleteConfirm(detailTargetBook!.id)" class="ml-auto" />
   </DetaileModal>
 </template>
