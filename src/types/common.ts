@@ -19,7 +19,8 @@ export type BookData = {
   date: string;
   isbn: string;
   state: State;
-  size: 0 | 2 | 9 | 3 | 1
+  size: 0 | 2 | 9 | 3 | 1;
+  keywordIds: number[];
 };
 
 export interface BookWithId extends BookData {

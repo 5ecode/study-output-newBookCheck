@@ -45,6 +45,7 @@ export async function useBookSearchApi(keywordSet: KeywordSet[],updateStateful =
       for (const book of parsedData) {
         const isNewBook = hasBookToAdd(book);
         if (isNewBook) {
+          isNewBook.keywordIds = [item.id];
           newBooksData.push(isNewBook);
         }
       }

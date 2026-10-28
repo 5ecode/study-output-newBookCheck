@@ -197,14 +197,13 @@ function cancel() {
 
 // 新刊情報から削除
 function removedFromNewBooks(keyword: KeywordSet) {
-  useNewBooks.books = useNewBooks.books.filter(book => {
-    const titleMatch = keyword.title ? book.title?.includes(keyword.title) : false;
-    const authorMatch = keyword.author ? book.author.replace(/[\s ]+/g, '')?.includes(keyword.author.replace(/[\s ]+/g, '')) : false;
-    const sizeMatch = (book.size === keyword.size || keyword.size === 0);
+  const deletedKeywordId = keyword.id;
+  const updateBooks = useNewBooks.books.map(book => ({
+    ...book,
+    keywordIds: (book.keywordIds ?? []).filter(id => id !== deletedKeywordId),
+  })).filter(book => book.keywordIds.length > 0);
 
-    return !((titleMatch || authorMatch) && sizeMatch);
-  });
-
+  useNewBooks.books = updateBooks;
   useNewBooks.saveToStorage();
   useNewBooks.hasNewBookUpdate = true;
 }

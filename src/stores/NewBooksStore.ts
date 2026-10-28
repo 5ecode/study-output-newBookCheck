@@ -41,21 +41,35 @@ export const useNewBooksStore = defineStore('new', () => {
           isbn: newBook.isbn,
           state: null,
           size: newBook.size,
+          keywordIds: newBook.keywordIds,
         });
 
         isUpdated = true;
         continue;
       }
 
-      // ISBNが重複している場合、画像や発売日に差異があれば更新
+      // ISBNが重複している場合はその書籍を取得
       const existingBook = books.value[existingIndex];
 
-      if ( existingBook.salesDate !== newBook.salesDate || existingBook.imageUrl !== newBook.imageUrl ) {
+      // キーワードIDを重複させずに統合
+      const keywordIds = [...new Set([
+        ...(existingBook.keywordIds ?? []),
+        ...newBook.keywordIds,
+      ])];
+
+      // キーワードIDが追加されているか
+      const isKeywordUpdated = keywordIds.length !== (existingBook.keywordIds ?? []).length;
+      // 画像や発売日に差異があるか
+      const isBookUpdated = existingBook.salesDate !== newBook.salesDate || existingBook.imageUrl !== newBook.imageUrl;
+
+      // 既存の書籍情報を更新
+      if (isKeywordUpdated || isBookUpdated) {
         books.value[existingIndex] = {
           ...existingBook,
           ...newBook,
           id: existingBook.id,
           state: existingBook.state,
+          keywordIds,
         };
 
         isUpdated = true;
