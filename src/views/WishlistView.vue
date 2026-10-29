@@ -37,7 +37,7 @@ onMounted(() => {
 // 書籍を本棚に移動
 function changeStateBought(book: BookWithId) {
   if (!isAlreadyAdded(book, useBookShelf.books)) {
-    useBookShelf.books.push({ ...book });
+    useBookShelf.books.push({ ...book, state: 'bought'});
     useBookShelf.saveToStorage();
 
     updateBookState(book.id, 'bought');
