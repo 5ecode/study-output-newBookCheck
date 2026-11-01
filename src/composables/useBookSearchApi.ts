@@ -1,8 +1,6 @@
 // src/composables/useBookSearchApi.ts
 import axios from 'axios';
 import { useNewBooksStore } from '../stores/NewBooksStore';
-import { useUpdateStatefulBooks } from '../composables/useUpdateStatefulBooks';
-import { useUpdateWishlist } from '../composables/useUpdateWishlist';
 import { parseLocalDate } from '../utils/parseLocalDate';
 import { getDaysAgo } from '../utils/getDaysAgo';
 import type { KeywordSet, BookData } from '../types/common';
@@ -19,7 +17,7 @@ interface RakutenApiItem {
 
 /* 新刊情報を取得
 -------------------------------------------- */
-export async function useBookSearchApi(keywordSet: KeywordSet[],updateStateful = false) {
+export async function useBookSearchApi(keywordSet: KeywordSet[]) {
   const useNewBooks = useNewBooksStore();
 
   for (const item of keywordSet) {
@@ -52,13 +50,6 @@ export async function useBookSearchApi(keywordSet: KeywordSet[],updateStateful =
 
       // 新刊情報をストアに追加
       useNewBooks.addNewBooks(newBooksData);
-
-      if (updateStateful) {
-        // 状態付き書籍情報を更新
-        useUpdateStatefulBooks(true);
-        // 保留中の書籍データを更新
-        useUpdateWishlist();
-      }
 
       // 1秒に1回リクエスト
       await delay(1000);

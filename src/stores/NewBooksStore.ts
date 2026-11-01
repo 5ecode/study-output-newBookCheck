@@ -78,11 +78,7 @@ export const useNewBooksStore = defineStore('new', () => {
 
     // 追加・更新があれば
     if (isUpdated) {
-      // 最新情報を保存
       saveToStorage();
-      hasNewBookUpdate.value = true;
-
-      // 保存した最新情報を読み込む
       loadFromStorage();
     }
   }

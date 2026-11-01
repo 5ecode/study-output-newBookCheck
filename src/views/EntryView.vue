@@ -111,7 +111,7 @@ function deleteKeywordSet(targetId: number) {
     const index = useEntry.keywordList.findIndex(item => item.id === targetId);
     const targetKeyword = useEntry.keywordList[index];
     removedFromNewBooks(targetKeyword);
-
+    useNewBooks.hasNewBookUpdate = true;
     // キーワードセットを削除
     useEntry.keywordList = useEntry.keywordList.filter(item => item.id !== targetId);
     useEntry.saveToStorage();
@@ -205,7 +205,6 @@ function removedFromNewBooks(keyword: KeywordSet) {
 
   useNewBooks.books = updateBooks;
   useNewBooks.saveToStorage();
-  useNewBooks.hasNewBookUpdate = true;
 }
 
 // キーワード重複チェック
@@ -223,6 +222,7 @@ function isDuplicateKeyword(keyword: KeywordSet, keywords: KeywordSet[]) {
 async function newBookSearch(keywordSet: KeywordSet[]) {
   await useBookSearchApi(keywordSet);
   useNewBooks.saveToStorage();
+  useNewBooks.hasNewBookUpdate = true;
 }
 </script>
 

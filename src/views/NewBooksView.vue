@@ -10,6 +10,7 @@ import { ListCheck, CalendarCheck } from 'lucide-vue-next';
 import { useBookSearchApi } from '../composables/useBookSearchApi';
 import { useModal } from '../composables/useModal';
 import { useUpdateStatefulBooks } from '../composables/useUpdateStatefulBooks';
+import { useUpdateWishlist } from '../composables/useUpdateWishlist';
 import { formatDate } from '../utils/formatDate';
 import { isAfterToday } from '../utils/isAfterToday';
 import { isAlreadyAdded } from '../utils/isAlreadyAdded';
@@ -73,8 +74,14 @@ async function updateNewBooks() {
     useNewBooks.books = useNewBooks.books.filter(book => parseLocalDate(book.date) >= ninetyDaysAgo);
     useNewBooks.saveToStorage();
 
-    // 登録中のキーワードで新刊の最新情報を取得後に状態付き書籍情報を更新
-    await useBookSearchApi(useEntry.keywordList, true);
+    // 登録中のキーワードで新刊の最新情報を取得
+    await useBookSearchApi(useEntry.keywordList);
+
+    // 状態付き書籍情報を更新
+    useUpdateStatefulBooks(true);
+
+    // 保留中リストあれば更新
+    if (useWishlist.books.length > 0) useUpdateWishlist();
 
     // 最新更新日を記録
     localStorage.setItem(storageKey, today);
