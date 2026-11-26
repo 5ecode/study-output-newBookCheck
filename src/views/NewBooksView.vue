@@ -44,7 +44,7 @@ const viewType = ref<'index' | 'calendar'>('index');
 ---------------------------------- */
 // 表示用リストを作る
 const booksForDisplay = computed<BookWithId[]>(() =>
-  useStatefull.books.filter(book => book.state !== 'bought'),
+  useStatefull.books.filter((book) => book.state !== 'bought'),
 );
 
 /* lifecycle hooks
@@ -71,7 +71,7 @@ async function updateNewBooks() {
     const ninetyDaysAgo = getDaysAgo(90);
 
     // 新刊定義から外れた書籍を削除して保存
-    useNewBooks.books = useNewBooks.books.filter(book => parseLocalDate(book.date) >= ninetyDaysAgo);
+    useNewBooks.books = useNewBooks.books.filter((book) => parseLocalDate(book.date) >= ninetyDaysAgo);
     useNewBooks.saveToStorage();
 
     // 登録中のキーワードで新刊の最新情報を取得
@@ -141,7 +141,7 @@ function changeState(book: BookWithId, state: State) {
 
 // 保留中リストから削除
 function updateWishlist(book: BookWithId) {
-  useWishlist.books = useWishlist.books.filter(b => b.isbn !== book.isbn);
+  useWishlist.books = useWishlist.books.filter((b) => b.isbn !== book.isbn);
   useWishlist.saveToStorage();
 }
 

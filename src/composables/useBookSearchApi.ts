@@ -98,6 +98,7 @@ function hasBookToAdd(book: BookData) {
   if (bookDate >= ninetyDaysAgo) {
     return { ...book,  date: data };
   }
+
   return null;
 }
 

@@ -20,12 +20,14 @@ export function useUpdateWishlist() {
         matchingBook.salesDate = newBook.salesDate;
         wishlistUpdate = true;
       }
+
       if (matchingBook.imageUrl !== newBook.imageUrl) {
         matchingBook.imageUrl = newBook.imageUrl;
         wishlistUpdate = true;
       }
     }
   }
+
   // 保留リストが更新されたらストア更新
   if (wishlistUpdate) {
     useWishlist.saveToStorage();

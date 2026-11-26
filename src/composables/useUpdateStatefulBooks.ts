@@ -22,8 +22,8 @@ export function useUpdateStatefulBooks(isOnceADayTask: boolean) {
   const statefulBooks = useStatefull.books;
 
   // 新刊情報と状態付き書籍情報をマージ
-  const merged = newBooks.map(book => {
-    const existing = statefulBooks.find(b => b.isbn === book.isbn);
+  const merged = newBooks.map((book) => {
+    const existing = statefulBooks.find((b) => b.isbn === book.isbn);
     return existing
       ? { ...book, state: existing.state }
       : { ...book, state: null };
@@ -44,7 +44,7 @@ export function useUpdateStatefulBooks(isOnceADayTask: boolean) {
         book.state = 'bought';
 
         // 本棚に追加されていなければ追加して発売日順にソート
-        if (!useBookShelf.books.some(b => b.isbn === book.isbn)) {
+        if (!useBookShelf.books.some((b) => b.isbn === book.isbn)) {
           useBookShelf.books.push({ ...book });
           useBookShelf.books = sortByReleaseDate(useBookShelf.books);
           bookShelfUpdate = true;
@@ -72,7 +72,7 @@ export function useUpdateStatefulBooks(isOnceADayTask: boolean) {
     useStatefull.saveToStorage();
   } else {
     // 本棚、保留リストにある書籍は状態を反映
-    const addStateIfValid: BookWithId[] = merged.map(book => {
+    const addStateIfValid: BookWithId[] = merged.map((book) => {
       if (isAlreadyAdded(book, useBookShelf.books)) {
         return { ...book, state: 'bought' };
       } else if (isAlreadyAdded(book, useWishlist.books)) {

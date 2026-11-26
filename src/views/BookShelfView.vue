@@ -34,7 +34,7 @@ function deleteConfirm(id: number) {
 
 // 本棚から書籍削除
 function deleteBook(id: number) {
-  useBookShelf.books = useBookShelf.books.filter(book => book.id !== id);
+  useBookShelf.books = useBookShelf.books.filter((book) => book.id !== id);
   useBookShelf.saveToStorage();
   updateStatefulBooks(id);
 }

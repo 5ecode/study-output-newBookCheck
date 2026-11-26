@@ -19,14 +19,14 @@ const iconSize = 180;
 ---------------------------------- */
 const currentIcon = computed(() => {
   switch (route.name) {
-  case 'Home':
-    return BookCheck;
-  case 'BookShelf':
-    return Library;
-  case 'Wishlist':
-    return CircleStar;
-  default:
-    return null;
+    case 'Home':
+      return BookCheck;
+    case 'BookShelf':
+      return Library;
+    case 'Wishlist':
+      return CircleStar;
+    default:
+      return null;
   }
 });
 </script>

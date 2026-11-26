@@ -61,7 +61,7 @@ function updateBookState(id: number, changeState: State = null) {
 
 // 保留から書籍削除
 function deleteBook(id: number) {
-  useWishlist.books = useWishlist.books.filter(book => book.id !== id);
+  useWishlist.books = useWishlist.books.filter((book) => book.id !== id);
   useWishlist.saveToStorage();
 
   closeDetail();

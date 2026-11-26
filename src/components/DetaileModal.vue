@@ -69,7 +69,7 @@ function getFocusableElements(container: HTMLElement | null): HTMLElement[] {
     container.querySelectorAll<HTMLElement>(
       'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])',
     ),
-  ).filter(el => !el.hasAttribute('disabled') && !el.getAttribute('aria-hidden'));
+  ).filter((el) => !el.hasAttribute('disabled') && !el.getAttribute('aria-hidden'));
 }
 </script>
 

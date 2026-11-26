@@ -53,7 +53,7 @@ watch(showMsg, (newVal) => {
 // 次のIDを計算する
 const nextId = computed((): number => {
   if (useEntry.keywordList.length === 0) return 1;
-  return Math.max(...useEntry.keywordList.map(value => value.id)) + 1;
+  return Math.max(...useEntry.keywordList.map((value) => value.id)) + 1;
 });
 
 /* lifecycle hooks
@@ -72,6 +72,7 @@ function keywordRegister() {
     errors.entry = '書籍名、著者名どちらかを入力してください';
     return;
   }
+
   errors.entry = '';
 
   // 新しいキーワードセットを作成
@@ -88,6 +89,7 @@ function keywordRegister() {
     errors.entry = '同じキーワードが既に登録されています';
     return;
   }
+
   errors.entry = '';
 
   // キーワードセットをストアに追加
@@ -108,12 +110,12 @@ function deleteKeywordSet(targetId: number) {
 
   if (result) {
     // 削除するキーワードで新刊情報から書籍を削除
-    const index = useEntry.keywordList.findIndex(item => item.id === targetId);
+    const index = useEntry.keywordList.findIndex((item) => item.id === targetId);
     const targetKeyword = useEntry.keywordList[index];
     removedFromNewBooks(targetKeyword);
     useNewBooks.hasNewBookUpdate = true;
     // キーワードセットを削除
-    useEntry.keywordList = useEntry.keywordList.filter(item => item.id !== targetId);
+    useEntry.keywordList = useEntry.keywordList.filter((item) => item.id !== targetId);
     useEntry.saveToStorage();
   }
 }
@@ -139,10 +141,11 @@ function saveKeywordSet(targetId: number) {
     errors.edit = '書籍名、著者名どちらかを入力してください';
     return;
   }
+
   errors.edit = '';
 
   // 変更前のキーワードを取得
-  const index = useEntry.keywordList.findIndex(item => item.id === targetId);
+  const index = useEntry.keywordList.findIndex((item) => item.id === targetId);
   // 変更前と変更後のキーワードが同じ場合は何もしない
   const originalKeyword = useEntry.keywordList[index];
   if (
@@ -152,7 +155,7 @@ function saveKeywordSet(targetId: number) {
   ) {
     editingId.value = null;
     return;
-  };
+  }
 
   // 変更後のキーワードを作成
   const editKeyword: KeywordSet = {
@@ -162,12 +165,13 @@ function saveKeywordSet(targetId: number) {
     size: editSize.value,
   };
 
-  const keywordList = useEntry.keywordList.filter(item => item.id !== targetId);
+  const keywordList = useEntry.keywordList.filter((item) => item.id !== targetId);
   const isDuplicate = isDuplicateKeyword(editKeyword, keywordList);
   if (isDuplicate) {
     errors.edit = '同じキーワードが既に登録されています';
     return;
   }
+
   errors.edit = '';
 
   // 変更前のキーワードで新刊情報から書籍を削除
@@ -198,10 +202,10 @@ function cancel() {
 // 新刊情報から削除
 function removedFromNewBooks(keyword: KeywordSet) {
   const deletedKeywordId = keyword.id;
-  const updateBooks = useNewBooks.books.map(book => ({
+  const updateBooks = useNewBooks.books.map((book) => ({
     ...book,
-    keywordIds: (book.keywordIds ?? []).filter(id => id !== deletedKeywordId),
-  })).filter(book => book.keywordIds.length > 0);
+    keywordIds: (book.keywordIds ?? []).filter((id) => id !== deletedKeywordId),
+  })).filter((book) => book.keywordIds.length > 0);
 
   useNewBooks.books = updateBooks;
   useNewBooks.saveToStorage();
@@ -209,7 +213,7 @@ function removedFromNewBooks(keyword: KeywordSet) {
 
 // キーワード重複チェック
 function isDuplicateKeyword(keyword: KeywordSet, keywords: KeywordSet[]) {
-  return keywords.some(item => {
+  return keywords.some((item) => {
     const isSameTitle = keyword.title !== null && keyword.title !== '' && keyword.title === item.title;
     const isSameAuthor = keyword.author !== null && keyword.author !== '' && keyword.author === item.author;
     const isSameSize = keyword.size === item.size || keyword.size === 0 || item.size === 0;
